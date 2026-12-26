@@ -78,7 +78,7 @@ export const SEARCH_PROVIDERS = [
         id: 'supersearch_public',
         availabilityKey: 'supersearch_available',
         name: 'SuperSearch (public)',
-        description: 'Use public queries only. Selected services may receive your full prompt. DDGS can contact multiple engines and cache queries and results locally for 24 hours.',
+        description: 'Use public queries only. Selected services may receive your full prompt. DDGS can contact multiple engines. Cached queries and results can remain on disk until cleared, even after the 24-hour reuse period.',
         requiresKey: false,
         keyType: null,
     },

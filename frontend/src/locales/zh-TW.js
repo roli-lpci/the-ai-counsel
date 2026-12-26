@@ -289,7 +289,7 @@ export default {
   "for higher limits.": "以提高使用上限。",
   "Get free API key at": "取得免費 API 金鑰：",
   "Sends your query, which may include your full prompt, to arXiv and Semantic Scholar. Returns paper excerpts and source status without fetching articles.": "將搜尋查詢（可能包含完整提示詞）傳送至 arXiv 和 Semantic Scholar。傳回論文摘要片段和各來源狀態，不擷取全文。",
-  "Use public queries only. Selected services may receive your full prompt. DDGS can contact multiple engines and cache queries and results locally for 24 hours.": "請僅搜尋公開資訊。選取的服務可能會收到完整提示詞。DDGS 可能會連線至多個搜尋引擎，並在本機快取查詢和結果 24 小時。",
+  "Use public queries only. Selected services may receive your full prompt. DDGS can contact multiple engines. Cached queries and results can remain on disk until cleared, even after the 24-hour reuse period.": "請僅搜尋公開資訊。選取的服務可能會收到完整提示詞。DDGS 可能會連線至多個搜尋引擎。即使已超過 24 小時的重複使用期限，快取的查詢和結果仍可能保留在磁碟上，直到手動清除。",
   "These sources apply to all public searches, including saved advisor presets. No articles are fetched.": "這些來源適用於所有公開搜尋，包括已儲存的顧問預設組合。不會擷取文章全文。",
   "General search": "一般搜尋",
   "Developer search": "開發者搜尋",

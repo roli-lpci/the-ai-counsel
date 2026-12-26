@@ -37,7 +37,13 @@ export function buildAvailableSearchProviders(settings) {
   providers.push({ id: 'keenable', name: 'Keenable' });
   if (settings.specstream_api_key_set) providers.push({ id: 'specstream', name: 'SpecStream' });
   if (settings.webrouter_available) providers.push({ id: 'webrouter', name: 'WebRouter' });
-  if (settings.supersearch_available) providers.push({ id: 'supersearch', name: 'SuperSearch (papers)' });
+  if (settings.supersearch_available) {
+    providers.push({ id: 'supersearch', name: 'SuperSearch (papers)' });
+    if (settings.supersearch_sources?.length) {
+      const sources = settings.supersearch_sources.map(id => settings.supersearch_source_names[id]);
+      providers.push({ id: 'supersearch_public', name: 'SuperSearch (' + sources.join(', ') + ')' });
+    }
+  }
   return providers;
 }
 

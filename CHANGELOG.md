@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- SuperSearch users can combine public web results, Hacker News discussions, GitHub repositories and paper excerpts in one search. Existing paper searches still use arXiv and Semantic Scholar.
+
+### Changed
+- SuperSearch skips sources that could pick up credentials from netrc or `GITHUB_TOKEN` and shows their status alongside results.
+
 ## [0.16.2] - 2026-12-22
 
 ### Added

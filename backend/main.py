@@ -22,7 +22,7 @@ from .council import generate_conversation_title, generate_search_query, stage1_
 from .config import get_chairman_model, get_council_models
 from .costs import build_advisor_cost_report, build_council_cost_report, build_iterative_debate_cost_report
 from .model_preflight import build_preflight_error_message, preflight_models
-from .search import SPECSTREAM_API_URL, SearchProvider, perform_web_search
+from .search import SPECSTREAM_API_URL, SearchProvider, perform_web_search, valid_supersearch_sources
 from .settings import (
     get_settings,
     save_settings,
@@ -542,7 +542,8 @@ async def _fetch_search_context(
         provider,
         settings.full_content_results,
         settings.search_keyword_extraction,
-        hybrid_mode=settings.search_hybrid_mode
+        hybrid_mode=settings.search_hybrid_mode,
+        supersearch_sources=settings.supersearch_sources,
     )
     return search_result["results"], search_query, search_result
 
@@ -866,7 +867,8 @@ async def send_message_stream(conversation_id: str, body: SendMessageRequest, re
                     provider,
                     settings.full_content_results,
                     settings.search_keyword_extraction,
-                    hybrid_mode=settings.search_hybrid_mode
+                    hybrid_mode=settings.search_hybrid_mode,
+                    supersearch_sources=settings.supersearch_sources,
                 )
                 search_context = search_result["results"]
                 extracted_query = search_result["extracted_query"]
@@ -1123,7 +1125,8 @@ async def send_debate_message_stream(conversation_id: str, body: SendMessageRequ
                     provider,
                     settings.full_content_results,
                     settings.search_keyword_extraction,
-                    hybrid_mode=settings.search_hybrid_mode
+                    hybrid_mode=settings.search_hybrid_mode,
+                    supersearch_sources=settings.supersearch_sources,
                 )
                 search_context = search_result["results"]
                 extracted_query = search_result["extracted_query"]
@@ -1704,6 +1707,7 @@ class UpdateSettingsRequest(BaseModel):
     search_provider: Optional[str] = None
     search_keyword_extraction: Optional[str] = None
     search_result_count: Optional[int] = None
+    supersearch_sources: Optional[List[str]] = None
     search_hybrid_mode: Optional[bool] = None
     ollama_base_url: Optional[str] = None
     full_content_results: Optional[int] = None
@@ -1887,6 +1891,11 @@ async def update_app_settings(request: UpdateSettingsRequest):
                 detail="Invalid keyword extraction mode. Must be 'direct', 'yake', or 'llm'"
             )
         updates["search_keyword_extraction"] = request.search_keyword_extraction
+
+    if "supersearch_sources" in request.model_fields_set:
+        if not valid_supersearch_sources(request.supersearch_sources):
+            raise HTTPException(status_code=400, detail="Choose one or more distinct supported SuperSearch sources.")
+        updates["supersearch_sources"] = request.supersearch_sources
 
     if request.search_result_count is not None:
         if request.search_result_count < 5 or request.search_result_count > 15:

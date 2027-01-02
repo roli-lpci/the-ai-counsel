@@ -26,18 +26,23 @@ async def test_supersearch_missing_extra(monkeypatch, fake_keyring, provider):
 
 
 @pytest.fixture
-def services(monkeypatch, tmp_path):
-    """Intercept prepared requests below SuperSearch's receipt and parsing code."""
+def supersearch_env(monkeypatch, tmp_path):
+    """Keep the optional SDK's cache and credential checks local to the test."""
     pytest.importorskip("supersearch")
-    import requests
-    import supersearch.sources
-    from ddgs.ddgs import DDGS
-
     monkeypatch.delenv("NETRC", raising=False)
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     monkeypatch.setenv("SUPERSEARCH_CACHE_DIR", str(tmp_path / "cache"))
+
+
+@pytest.fixture
+def services(supersearch_env, monkeypatch):
+    """Intercept prepared requests below SuperSearch's receipt and parsing code."""
+    import requests
+    import supersearch.sources
+    from ddgs.ddgs import DDGS
+
     monkeypatch.setattr(supersearch.sources, "_ARXIV_LAST_REQUEST", None)
     calls = {}
     responses = {
@@ -231,6 +236,45 @@ async def test_ambient_credentials_exclude_sources(services, monkeypatch):
     result = await search.perform_web_search("Voyager", provider=search.SearchProvider.SUPERSEARCH)
     assert "unavailable" in result["results"] and "arXiv unsupported" in result["results"]
     assert not calls
+
+
+async def test_web_keeps_partial_results_when_an_engine_stalls(supersearch_env, monkeypatch):
+    from threading import Event
+    from types import SimpleNamespace
+
+    from ddgs.ddgs import DDGS
+    from ddgs.results import TextResult
+
+    stalled = Event()
+    release = Event()
+
+    def fast(query, **kwargs):
+        return [TextResult(title="Voyager", href="https://example.org/voyager", body="Flyby report")]
+
+    def slow(query, **kwargs):
+        stalled.set()
+        release.wait(timeout=5)
+        stalled.clear()
+        return []
+
+    # Keep DDGS.text and the SDK's real deadline handling. Only the engines are fake.
+    engines = [
+        SimpleNamespace(name="fast", provider="fast", search=fast),
+        SimpleNamespace(name="slow", provider="slow", search=slow),
+    ]
+    monkeypatch.setattr(DDGS, "_get_engines", lambda self, category, backend: engines)
+    monkeypatch.setattr(search, "SUPERSEARCH_DEADLINE", 1)
+    try:
+        result = await search.perform_web_search(
+            "Voyager", provider=search.SearchProvider.SUPERSEARCH_PUBLIC, supersearch_sources=["ddg"]
+        )
+        assert stalled.is_set()
+        context = result["results"]
+        assert "SuperSearch (partial)" in context and "DDGS web degraded" in context
+        assert "Title: Voyager" in context and "URL: https://example.org/voyager" in context
+        assert "Summary: Flyby report" in context
+    finally:
+        release.set()
 
 
 async def test_degraded_and_deadline(services, monkeypatch):

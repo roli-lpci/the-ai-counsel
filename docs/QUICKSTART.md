@@ -145,6 +145,7 @@ Choose your deliberation type and depth:
 | Models not appearing | Enable the provider in **Settings → Council Config** toggles; verify API key / Ollama connection. Toggles are global — they apply to both Council and Advisor pickers |
 | Rate limit errors | Use Groq (14k/day) or Ollama (unlimited) |
 | Port conflict | Backend uses 8001, frontend uses 5173 |
+| SuperSearch disappeared after an update | [Sync your optional providers](../README.md#web-search-integration) again and restart the backend. Include WebRouter in the same sync if you use both. |
 | node_modules errors | `rm -rf frontend/node_modules && npm install --prefix frontend` |
 
 ---

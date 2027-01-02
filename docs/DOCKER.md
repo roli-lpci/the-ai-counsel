@@ -198,7 +198,17 @@ docker run -d --restart unless-stopped --name the-ai-counsel \
 
 To pin to a known-good release instead of always tracking `latest`, use a version tag (e.g. `ghcr.io/jacob-bd/the-ai-counsel:0.12.0`) in place of `:latest` above.
 
-**Built from source:** pull the latest code and rebuild.
+**Built from source with optional providers**
+
+Repeat the build arguments for every provider you want to keep. This example includes SuperSearch. For WebRouter alone, replace `INSTALL_SUPERSEARCH=1` with `INSTALL_WEBROUTER=1`. For both, add `--build-arg INSTALL_WEBROUTER=1` to the build command.
+
+```bash
+git pull
+docker compose build --build-arg INSTALL_SUPERSEARCH=1
+docker compose up -d
+```
+
+**Built from source without optional providers**
 
 ```bash
 git pull

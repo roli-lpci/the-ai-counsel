@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- SuperSearch (public) now keeps web results that arrive before the deadline when another engine stalls. The search is marked **partial** so you can see when coverage is incomplete.
+
+### Upgrading SuperSearch
+- If you use SuperSearch locally, run `uv sync --extra supersearch` after pulling the update, then restart the backend. If you also use WebRouter, keep your Python 3.11+ environment and run `uv sync --extra webrouter --extra supersearch` instead. Restarting alone can leave both SuperSearch options unavailable.
+- If you built a Docker image with SuperSearch, rebuild with `--build-arg INSTALL_SUPERSEARCH=1` and any other provider flags you use.
+
+### Security
+- [SuperSearch 0.14.0](https://github.com/hermes-labs-ai/supersearch/releases/tag/v0.14.0) filters out repositories that GitHub hasn't marked public and removes proxy login details from error messages. If you saved or shared earlier error logs, check them and replace any exposed credentials.
+
+### Thanks
+- Thanks to [@roli-lpci](https://github.com/roli-lpci) for the SuperSearch upgrade in [PR #37](https://github.com/jacob-bd/the-ai-counsel/pull/37).
+
 ## [0.16.3] - 2026-12-30
 
 ### Added

@@ -233,7 +233,9 @@ Choose **Parallel MCP** in Settings → Search Providers or the web search menu.
 
 Choose **Keenable** the same way. It sends the search query and the URLs selected for article fetching to Keenable's public endpoints, with the app name in `X-Keenable-Title` as Keenable requires for calls without a key. To use your own key and limits, set `KEENABLE_API_KEY` in the backend environment. Docker Compose forwards this variable. Disconnect All switches Keenable to keyless search. Keenable logs search queries and fetched URLs under its default data policy, with or without a key ([data and privacy](https://docs.keenable.ai/data-privacy)).
 
-**Installing optional search providers locally**
+**Installing or updating optional search providers locally**
+
+If you already use SuperSearch, repeat the sync step below after pulling an update, then restart the backend. Starting the app alone can leave the old package installed. Both SuperSearch options disappear from the search menu until the installed version matches the app.
 
 `uv sync` removes extras you leave out. Include both extras on every sync to keep both providers installed. WebRouter requires Python 3.11 or later. The project defaults to Python 3.10, so set `UV_PYTHON` in each terminal you use to sync or start the app. This example uses Python 3.12.
 
